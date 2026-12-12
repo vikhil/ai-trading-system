@@ -153,7 +153,7 @@ UNKNOWN_VALUES = {
 # ============================================================
 
 SCRIPT_VERSION = (
-    "NSE_CLASSIFICATION_COLLECTOR_V2"
+    "NSE_CLASSIFICATION_COLLECTOR_V3"
 )
 
 
@@ -643,58 +643,40 @@ def create_nse_session():
 
 
 # ============================================================
-# NSE HOMEPAGE INITIALIZATION
+# ============================================================
+# NSE SESSION INITIALIZATION
 # ============================================================
 
 def initialize_nse_session(
     session
 ):
+    """
+    V3 deliberately skips the NSE homepage request.
+
+    The homepage returned HTTP 403 in the previous run. That alone
+    does not prove that the actual quote endpoint is inaccessible.
+    The first real NSE request is therefore made directly to
+    /api/quote-equity by request_nse_quote(), which acts as the
+    controlled access probe. If NSE returns 403, the existing
+    circuit-breaker logic stops further requests.
+    """
 
     print(
-        "\nInitializing NSE session..."
+        "\nPreparing NSE session for direct quote-endpoint probe..."
     )
 
-    try:
+    print(
+        "NSE homepage check: SKIPPED in V3."
+    )
 
-        response = session.get(
-            NSE_HOME_URL,
-            timeout=REQUEST_TIMEOUT
-        )
+    print(
+        "Actual access will be tested directly against "
+        "/api/quote-equity."
+    )
 
-        print(
-            "NSE homepage status: "
-            f"{response.status_code}"
-        )
-
-        if response.status_code == 200:
-
-            print(
-                "NSE homepage accessible."
-            )
-
-            return True
-
-        print(
-            "WARNING: NSE homepage returned "
-            f"HTTP {response.status_code}"
-        )
-
-        return False
-
-    except requests.RequestException as error:
-
-        print(
-            "WARNING: NSE homepage request failed:"
-        )
-
-        print(
-            f"  {error}"
-        )
-
-        return False
+    return True
 
 
-# ============================================================
 # CHECKPOINT NORMALIZATION
 # ============================================================
 
@@ -1896,16 +1878,16 @@ def main():
 
     session = create_nse_session()
 
-    homepage_accessible = (
+    session_ready = (
         initialize_nse_session(
             session
         )
     )
 
-    if not homepage_accessible:
+    if not session_ready:
 
         print(
-            "\nNSE homepage is inaccessible."
+            "\nNSE session preparation failed."
         )
 
         print(
