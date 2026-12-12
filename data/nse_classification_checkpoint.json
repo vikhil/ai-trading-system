@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "updated_at": "2026-12-12T01:50:05.475987+00:00",
-    "script_version": "NSE_CLASSIFICATION_COLLECTOR_V2",
+    "updated_at": "2026-12-12T16:53:43.173531+00:00",
+    "script_version": "NSE_CLASSIFICATION_COLLECTOR_V3",
     "source": "NSE_QUOTE_EQUITY",
     "classification_levels": [
       "Macro-Economic Sector",
